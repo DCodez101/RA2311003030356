@@ -1,122 +1,95 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+// src/App.jsx
+import React, { useState, useEffect } from 'react';
+import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
+import {
+  AppBar, Toolbar, Typography, Tabs, Tab, Box, Container,
+  Drawer, List, ListItem, ListItemText, IconButton,
+  useMediaQuery, useTheme,
+} from '@mui/material';
+import MenuIcon from '@mui/icons-material/Menu';
+import AllNotifications from './pages/AllNotifications.jsx';
+import PriorityInbox from './pages/PriorityInbox.jsx';
+import { Log } from '../../logging_middleware/index.js';
 
-function App() {
-  const [count, setCount] = useState(0)
+const ROUTES = [
+  { label: 'All Notifications', path: '/notifications' },
+  { label: 'Priority Inbox',    path: '/priority' },
+];
+
+export default function App() {
+  const navigate  = useNavigate();
+  const location  = useLocation();
+  const theme     = useTheme();
+  const isMobile  = useMediaQuery(theme.breakpoints.down('sm'));
+  const [drawer, setDrawer] = useState(false);
+
+  const activeTab = Math.max(0, ROUTES.findIndex(r => location.pathname.startsWith(r.path)));
+
+  useEffect(() => {
+    Log('frontend', 'info', 'page', `page loaded: ${location.pathname}`);
+    if (location.pathname === '/') navigate('/notifications');
+  }, [location.pathname]);
+
+  function goTo(path) {
+    navigate(path);
+    setDrawer(false);
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <Box sx={{ minHeight: '100vh', background: '#f4ede4' }}>
+      <AppBar position="sticky" sx={{ background: '#7c5c3e', boxShadow: '0 2px 8px rgba(0,0,0,0.18)' }}>
+        <Toolbar>
+          <Typography variant="h6" sx={{ flexGrow: 1, color: '#fdf8f2', letterSpacing: 0.4 }}>
+            Campus Notifications
+          </Typography>
 
-      <div className="ticks"></div>
+          {isMobile ? (
+            <IconButton onClick={() => setDrawer(true)} sx={{ color: '#fdf8f2' }}>
+              <MenuIcon />
+            </IconButton>
+          ) : (
+            <Tabs
+              value={activeTab}
+              onChange={(_, i) => goTo(ROUTES[i].path)}
+              sx={{
+                '& .MuiTab-root':   { color: '#d5ccc4', fontWeight: 500, minWidth: 150 },
+                '& .Mui-selected':  { color: '#fdf8f2 !important' },
+                '& .MuiTabs-indicator': { background: '#c8a97e', height: 3 },
+              }}
+            >
+              {ROUTES.map(r => <Tab key={r.path} label={r.label} />)}
+            </Tabs>
+          )}
+        </Toolbar>
+      </AppBar>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      {/* mobile drawer */}
+      <Drawer anchor="right" open={drawer} onClose={() => setDrawer(false)}>
+        <Box sx={{ width: 230, background: '#fdf8f2', height: '100%' }}>
+          <Box sx={{ p: 2, background: '#7c5c3e' }}>
+            <Typography sx={{ color: '#fdf8f2', fontWeight: 600 }}>Menu</Typography>
+          </Box>
+          <List>
+            {ROUTES.map((r, i) => (
+              <ListItem key={r.path} button selected={activeTab === i} onClick={() => goTo(r.path)}
+                sx={{
+                  '&.Mui-selected': { background: '#f2e8de', color: '#7c5c3e' },
+                  '&:hover': { background: '#f7ede2' },
+                }}>
+                <ListItemText primary={r.label} />
+              </ListItem>
+            ))}
+          </List>
+        </Box>
+      </Drawer>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      <Container maxWidth="md" sx={{ py: 3 }}>
+        <Routes>
+          <Route path="/notifications" element={<AllNotifications />} />
+          <Route path="/priority"      element={<PriorityInbox />} />
+          <Route path="*"              element={<AllNotifications />} />
+        </Routes>
+      </Container>
+    </Box>
+  );
 }
-
-export default App
